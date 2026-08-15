@@ -2,8 +2,14 @@
 set number
 set relativenumber
 
-" Set a color scheme
-colorscheme peachpuff
+" Remove any background colours
+autocmd ColorScheme * highlight Normal ctermbg=NONE guibg=NONE
+autocmd ColorScheme * highlight NonText ctermbg=NONE guibg=NONE
+autocmd ColorScheme * highlight LineNr ctermbg=NONE guibg=NONE
+autocmd ColorScheme * highlight SignColumn ctermbg=NONE guibg=NONE
+
+" Set color scheme
+colorscheme catppuccin_mocha
 
 " Set indentation rules
 set expandtab
@@ -15,3 +21,7 @@ imap jj <Esc>
 
 " Disable wordwrap
 set nowrap
+
+" Terminal GUI colors
+set termguicolors
+
