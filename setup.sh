@@ -1,68 +1,128 @@
-#!/bin/bash
-# This script symlinks all dotfiles and includes .myenv in .profile
+#!/usr/bin/env bash
 
-# Prompts the user with a yes or no question
-prompt () {
-  PROMPT=$1
-  read -p "$PROMPT (Y/n): " ANSWER
-  # Reminder: a function returns the exit code from the last executed command
-  [ -z $ANSWER ] || [ $ANSWER == "y" ] || [ $ANSWER == "Y" ]
-}
-
-# Creates a symbolic link for the given dotfile in the home directory
-link() {
-  FILE=$1
-  CONFIGTARGET=$DOTFILES/$FILE
-  CONFIGLINK=$HOME/$FILE
-  
-  printf "\nCreating link from $CONFIGTARGET to $CONFIGLINK\n"
-
-  if [ -f $CONFIGLINK ]; then
-    if $(prompt "Overwrite existing $FILE?"); then
-      rm $CONFIGLINK
-      ln -s $CONFIGTARGET $CONFIGLINK
-    else
-      echo "Skipping $FILE"
-      return 1
-    fi
-  else
-    ln -s $CONFIGTARGET $CONFIGLINK
-  fi
-}
-
-echo "Setting up in $HOME..."
+# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
+#                                                                   #
+#  File:        setup.sh                                            #
+#  Description: Automate the setup of various configurations.       #
+#                                                                   #
+# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 # Get the absolute path for the dotfiles directory
-DOTFILES=$(cd "$(dirname "${BASH_SOURCE}")" &> /dev/null && pwd)
+DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 
-# Create symlink for .myenv
-if link .myenv; then
-  echo ".myenv linked successfully"
+# Get the file path to the user's .config directory
+CONFIG_DIR=$HOME/.config
+
+# Prompts the user with a yes or no question
+yes_no () {
+  local prompt=$1
+  local yes="^(^[yY][eE][sS]|^[yY]?)$"
+
+  read -rp "$prompt (Y/n): " answer
+  [[ -z "$answer" ]] || [[ "$answer" =~ $yes ]]
+}
+
+# Creates a symlink from the target (existing path) to the link
+link() {
+  local target=$1
+  local link=$2
   
-  # Include .myenv in bash profile
-  if $(prompt "Include .myenv in bash profile?"); then
-    if [ -f $HOME/.profile ]; then
-      printf "\nif [ -f \$HOME/.myenv ]; then . \$HOME/.myenv; fi\n\n" >> $HOME/.profile
-      echo "Appended include statement to .profile"
+  printf "\nCreating link from %s to %s\n" \
+    "$target" \
+    "$link"
+
+  if [[ -f "$link" ]]; then
+    printf "%s already exists. Printing existing file...\n\n" "$link"
+    printf "%0.s-" $(seq 1 "$(tput cols)")
+    printf "\n\n%s\n\n" "$(cat "$link")"
+    printf "%0.s-" $(seq 1 "$(tput cols)")
+    printf "\n\n"
+    if yes_no "Would you like to overwrite this file?"; then
+      rm "$link"
     else
-      echo "$HOME/.profile could not be found"
+      printf "Skipping %s...\n" "$link"
+      return 1
     fi
   fi
-fi
+  
+  ln -s "$target" "$link"
+  printf "Successfully created link\n"
+}
 
-# Create symlink for .gitconfig
-if link .gitconfig; then
-  echo ".gitconfig linked succesfully"
-fi
+setup_bash() {
+  link "$DOTFILES_DIR"/bash/bash_profile "$HOME"/.bash_profile
+  link "$DOTFILES_DIR"/bash/bash_aliases "$HOME"/.bash_aliases
+  # shellcheck source=bash/bash_profile
+  source "$HOME"/.bash_profile
+}
 
-# Create symlink for .tmux.conf
-if link .tmux.conf; then
-  echo ".tmux.conf linked succesfully"
-fi
+setup_git() {
+  mkdir -p "$CONFIG_DIR"/git
+  link "$DOTFILES_DIR"/git/config "$CONFIG_DIR"/git/config
+}
 
-# Create symlink for .vimrc
-if link .vimrc; then
-  echo ".vimrc linked succesfully"
-fi
+setup_tmux() {
+  mkdir -p "$CONFIG_DIR"/tmux
+  link "$DOTFILES_DIR"/tmux/tmux.conf "$CONFIG_DIR"/tmux/tmux.conf
+}
 
-printf "\nDone!\n"
+setup_vim() {
+  mkdir -p "$CONFIG_DIR"/vim
+  link "$DOTFILES_DIR"/vim/vimrc "$CONFIG_DIR"/vim/vimrc
+  if yes_no "Install Catppuccin colour scheme?"; then
+    git clone "https://github.com/catppuccin/vim.git" "$CONFIG_DIR"/vim/cat-temp
+    mkdir -p "$CONFIG_DIR"/vim/colors
+    cp "$CONFIG_DIR"/vim/cat-temp/colors/* "$CONFIG_DIR"/vim/colors/.
+    rm -rf "$CONFIG_DIR"/vim/cat-temp
+  fi
+}
+
+main() {
+  printf "Setting up in %s...\n" "$HOME"
+
+  while true; do
+    printf "\nSelect the configuration to install:\n"
+    printf "  1. bash\n"
+    printf "  2. git\n"
+    printf "  3. tmux\n"
+    printf "  4. vim\n"
+    printf "  a. all\n"
+    printf "  q. quit\n\n"
+    read -rp "--> " selection
+    printf "\n"
+
+    case $selection in
+      "1"|"bash")
+        printf "Installing bash configuration...\n"
+        setup_bash
+        ;;
+      "2"|"git")
+        printf "Installing git configuration...\n"
+        setup_git
+        ;;
+      "3"|"tmux")
+        printf "Installing tmux configuration...\n"
+        setup_tmux
+        ;;
+      "4"|"vim")
+        printf "Installing vim configuration...\n"
+        setup_vim
+        ;;
+      "a"|"A"|"all")
+        printf "Installing all configurations...\n"
+        setup_bash
+        setup_git
+        setup_tmux
+        setup_vim
+        ;;
+      "q"|"Q"|"quit")
+        exit 0
+        ;;
+      *)
+        printf "Invalid option '%s'\n" "$selection"
+        ;;
+    esac
+  done
+}
+
+main "$@"

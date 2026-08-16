@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+
+# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
+#                                                                   #
+#  File:        bash_profile                                        #
+#  Description: Define login shell configuration.                   #
+#                                                                   #
+# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
+
+# Parses the current git HEAD for use in the prompt
+git_branch() {
+	# Check if git is installed
+	command -v git >/dev/null 2>&1 || return
+
+	local branch
+	branch=$(git symbolic-ref --short HEAD 2>/dev/null) \
+		|| branch=$(git rev-parse --short HEAD 2>/dev/null)
+
+	if [ -n "$branch" ]; then
+		echo " ($branch)"
+	fi
+}
+
+# Source ~/.bashrc if it exists
+if [ -f ~/.bashrc ]; then
+	# shellcheck source=/dev/null
+	source ~/.bashrc
+fi
+
+# Prompt colours (catppuccin)
+ROSEWATER='\[\e[38;2;245;224;220m\]'
+FLAMINGO='\[\e[38;2;242;205;205m\]'
+PINK='\[\e[38;2;245;194;231m\]'
+MAUVE='\[\e[38;2;203;166;247m\]'
+RED='\[\e[38;2;243;139;168m\]'
+MAROON='\[\e[38;2;235;160;172m\]'
+PEACH='\[\e[38;2;250;179;135m\]'
+YELLOW='\[\e[38;2;249;226;175m\]'
+GREEN='\[\e[38;2;166;227;161m\]'
+TEAL='\[\e[38;2;148;226;213m\]'
+SKY='\[\e[38;2;137;220;235m\]'
+BLUE='\[\e[38;2;137;180;250m\]'
+LAVENDER='\[\e[38;2;180;190;254m\]'
+TEXT='\[\e[38;2;205;214;244m\]'
+SUBTEXT='\[\e[38;2;166;173;200m\]'
+RESET='\[\e[0m\]'
+
+# Override bash prompt
+PS1="$MAUVE\u $BLUE\w$ROSEWATER\$(git_branch)$RESET "
+
+# Override default options for less
+less_options=(
+	"--tabs=2"
+	"--no-init"
+	"--chop-long-lines"
+	"--RAW-CONTROL-CHARS"
+	"--mouse"
+)
+export LESS="${less_options[*]}"
