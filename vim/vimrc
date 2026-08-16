@@ -24,3 +24,7 @@ set nowrap
 
 " Terminal GUI colors
 set termguicolors
+
+" Enable syntax highlighting
+syntax on
+
