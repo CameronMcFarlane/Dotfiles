@@ -28,25 +28,13 @@ if [ -f ~/.bashrc ]; then
 fi
 
 # Prompt colours (catppuccin)
-ROSEWATER='\[\e[38;2;245;224;220m\]'
-FLAMINGO='\[\e[38;2;242;205;205m\]'
-PINK='\[\e[38;2;245;194;231m\]'
-MAUVE='\[\e[38;2;203;166;247m\]'
-RED='\[\e[38;2;243;139;168m\]'
-MAROON='\[\e[38;2;235;160;172m\]'
-PEACH='\[\e[38;2;250;179;135m\]'
 YELLOW='\[\e[38;2;249;226;175m\]'
-GREEN='\[\e[38;2;166;227;161m\]'
-TEAL='\[\e[38;2;148;226;213m\]'
-SKY='\[\e[38;2;137;220;235m\]'
 BLUE='\[\e[38;2;137;180;250m\]'
-LAVENDER='\[\e[38;2;180;190;254m\]'
-TEXT='\[\e[38;2;205;214;244m\]'
 SUBTEXT='\[\e[38;2;166;173;200m\]'
 RESET='\[\e[0m\]'
 
 # Override bash prompt
-PS1="$MAUVE\u $BLUE\w$ROSEWATER\$(git_branch)$RESET "
+PS1="$YELLOW\u $BLUE\w$SUBTEXT\$(git_branch)$RESET "
 
 # Override default options for less
 less_options=(
