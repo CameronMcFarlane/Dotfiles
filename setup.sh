@@ -43,7 +43,7 @@ link() {
     if yes_no "Would you like to overwrite this file?"; then
       rm "$link"
     else
-      printf "Skipping %s...\n\n" "$link"
+      printf "Skipping %s...\n\n" "$target"
       return 1
     fi
   fi
@@ -63,11 +63,15 @@ setup_bash() {
 setup_git() {
   mkdir -p "$CONFIG_DIR"/git
   link "$DOTFILES_DIR"/git/config "$CONFIG_DIR"/git/config
+  read -rp "Enter an email address to use with git: " email
+  git config --global user.email "$email"
+  printf "\n"
 }
 
 setup_tmux() {
   mkdir -p "$CONFIG_DIR"/tmux
   link "$DOTFILES_DIR"/tmux/tmux.conf "$CONFIG_DIR"/tmux/tmux.conf
+  link "$DOTFILES_DIR"/tmux/tmux-new.sh "$CONFIG_DIR"/tmux/tmux-new.sh
 }
 
 setup_vim() {
